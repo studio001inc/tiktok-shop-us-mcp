@@ -1,6 +1,13 @@
 # TikTok Shop US MCP Server
 
 [![Apify Store](https://img.shields.io/badge/Apify%20Store-3%20TikTok%20Shop%20US%20Actors-00aa5b)](https://apify.com/studio001?fpr=fp2m8h)
+
+## 1m 45s Video Walkthrough (n8n 26-Node AI UGC Pipeline · $0.25/run)
+
+[![TikTok Shop US AI UGC Product Feed in n8n ($0.25/run · 26 Nodes · Zero Browser)](https://img.youtube.com/vi/anIcvIb5dTM/hqdefault.jpg)](https://youtu.be/anIcvIb5dTM)
+
+Watch on YouTube: https://youtu.be/anIcvIb5dTM
+
 [![Pricing](https://img.shields.io/badge/Pay--Per--Event-%241.80%E2%80%93%242.40%2F1K%20Gold-blue)](https://studio001inc.github.io/studio001-agent-tools/#compare)
 [![Transport](https://img.shields.io/badge/MCP-Streamable%20HTTP-purple)](https://mcp.apify.com/?tools=fetch-actor-details,studio001/tiktok-shop-products-sellers-api,studio001/tiktok-shop-best-sellers-scraper,studio001/tiktok-shop-seller-store-scraper)
 [![n8n Workflow](https://img.shields.io/badge/n8n-26--Node%20AI%20UGC%20Pipeline%20(%240.25%2Frun)-ff6d5a)](https://github.com/studio001inc/studio001-apify-clients/blob/main/n8n/tiktok_shop_ai_ugc_product_feed_pipeline.json)
