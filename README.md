@@ -1,6 +1,6 @@
 # TikTok Shop US MCP Server
 
-[![Apify Store](https://img.shields.io/badge/Apify%20Store-3%20TikTok%20Shop%20US%20Actors-00aa5b)](https://apify.com/studio001)
+[![Apify Store](https://img.shields.io/badge/Apify%20Store-3%20TikTok%20Shop%20US%20Actors-00aa5b)](https://apify.com/studio001?fpr=fp2m8h)
 [![Pricing](https://img.shields.io/badge/Pay--Per--Event-%241.80%E2%80%93%242.40%2F1K%20Gold-blue)](https://studio001inc.github.io/studio001-agent-tools/#compare)
 [![Transport](https://img.shields.io/badge/MCP-Streamable%20HTTP-purple)](https://mcp.apify.com/?tools=fetch-actor-details,studio001/tiktok-shop-products-sellers-api,studio001/tiktok-shop-best-sellers-scraper,studio001/tiktok-shop-seller-store-scraper)
 [![n8n Workflow](https://img.shields.io/badge/n8n-26--Node%20AI%20UGC%20Pipeline%20(%240.25%2Frun)-ff6d5a)](https://github.com/studio001inc/studio001-apify-clients/blob/main/n8n/tiktok_shop_ai_ugc_product_feed_pipeline.json)
@@ -18,9 +18,9 @@ https://mcp.apify.com/?tools=fetch-actor-details,studio001/tiktok-shop-products-
 
 | Actor / MCP Tool | What It Pulls | Free / Gold per 1K | Start Fee |
 |---|---|---:|---:|
-| [`studio001/tiktok-shop-best-sellers-scraper`](https://apify.com/studio001/tiktok-shop-best-sellers-scraper) | Rank TikTok Shop US best sellers across 28 categories or keywords with `sold_count`, estimated GMV, discount %, viral velocity tier & clean `primary_image_url`. | $2.50 / **$1.80** | $0.00005 |
-| [`studio001/tiktok-shop-seller-store-scraper`](https://apify.com/studio001/tiktok-shop-seller-store-scraper) | Audit any TikTok Shop US seller storefront: `shop_sold_count`, followers, `shop_rating`, `shop_on_sell_product_count`, and full catalog with `primary_image_url`. | $2.50 / **$1.80** | $0.00005 |
-| [`studio001/tiktok-shop-products-sellers-api`](https://apify.com/studio001/tiktok-shop-products-sellers-api) | Search or inspect TikTok Shop US products by category, keyword, store, or product URL with variant SKUs, stock, sold counts, ratings, verified reviews & seller metrics. | $3.00 / **$2.40** | $0.00005 |
+| [`studio001/tiktok-shop-best-sellers-scraper`](https://apify.com/studio001/tiktok-shop-best-sellers-scraper?fpr=fp2m8h) | Rank TikTok Shop US best sellers across 28 categories or keywords with `sold_count`, estimated GMV, discount %, viral velocity tier & clean `primary_image_url`. | $2.50 / **$1.80** | $0.00005 |
+| [`studio001/tiktok-shop-seller-store-scraper`](https://apify.com/studio001/tiktok-shop-seller-store-scraper?fpr=fp2m8h) | Audit any TikTok Shop US seller storefront: `shop_sold_count`, followers, `shop_rating`, `shop_on_sell_product_count`, and full catalog with `primary_image_url`. | $2.50 / **$1.80** | $0.00005 |
+| [`studio001/tiktok-shop-products-sellers-api`](https://apify.com/studio001/tiktok-shop-products-sellers-api?fpr=fp2m8h) | Search or inspect TikTok Shop US products by category, keyword, store, or product URL with variant SKUs, stock, sold counts, ratings, verified reviews & seller metrics. | $3.00 / **$2.40** | $0.00005 |
 
 `fetch-actor-details` is included at `$0` so your agent can inspect live input schemas and charged events before running.
 
