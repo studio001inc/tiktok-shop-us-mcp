@@ -149,7 +149,7 @@ Live Apify Store pricing comparison (audited continuously at [studio001inc.githu
 
 ## More Studio 001 MCP Tools & Workflows
 
-- **All 55 Studio 001 Actors in one MCP URL:** [`studio001inc/studio001-agent-tools`](https://github.com/studio001inc/studio001-agent-tools)
+- **All Studio 001 Actors in one MCP URL:** [`studio001inc/studio001-agent-tools`](https://github.com/studio001inc/studio001-agent-tools)
 - **Live competitor price audit & interactive MCP builder:** [studio001inc.github.io/studio001-agent-tools](https://studio001inc.github.io/studio001-agent-tools/)
 - **n8n templates (12 workflows), Clay waterfalls & Python pipelines:** [`studio001inc/studio001-apify-clients`](https://github.com/studio001inc/studio001-apify-clients)
 - **Coupang Korea MCP Server (쿠팡 MCP):** [`studio001inc/coupang-korea-mcp`](https://github.com/studio001inc/coupang-korea-mcp)
