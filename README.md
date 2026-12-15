@@ -47,6 +47,19 @@ Every product item returns a clean, high-resolution **`primary_image_url`** (plu
 
 ---
 
+## Open Endpoint (Tool List Without a Token)
+
+```text
+https://tiktok-shop-us-mcp.studio001.dev/mcp
+```
+
+- `initialize` and `tools/list` answer without credentials, so MCP directories and health checks can read the full tool schemas. This is the URL published to the official MCP Registry as `dev.studio001/tiktok-shop-us-mcp`.
+- Running a tool starts the Actor on **your** Apify account. Send your own token as `Authorization: Bearer <APIFY_TOKEN>`; the endpoint relays it to `mcp.apify.com` for that call and stores nothing. `fetch-actor-details` also works without a token.
+- Want Apify OAuth sign-in instead of a token? Use the pinned `mcp.apify.com` URL above.
+- The endpoint is the small Cloudflare Worker in [`src/`](./src). `npm test` runs its checks, and `npm run sync-tools` refreshes the tool snapshot from `mcp.apify.com` with your `APIFY_TOKEN`.
+
+---
+
 ## Quick Setup (1-Click Copy)
 
 Get an Apify API token from **Apify Console → Settings → API & Integrations** (or authenticate with Apify OAuth in Claude Desktop), then set `export APIFY_TOKEN="apify_api_..."`.
