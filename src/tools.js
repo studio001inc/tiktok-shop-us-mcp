@@ -1377,33 +1377,30 @@ export default [
   {
     "name": "studio001--tiktok-shop-products-sellers-api",
     "title": "studio001/tiktok-shop-products-sellers-api",
-    "description": "This tool calls the Actor \"studio001/tiktok-shop-products-sellers-api\" and retrieves its output results.\nActor description: TikTok Shop US Products Scraper for catalogs, variant SKU stock, sold_count, seller metrics & verified buyer reviews — 256MB zero-browser SSR HTTP/2 ($2.40/1K Gold, $0 proxy markup, $0 on blocks), Zero-Config, Standby /mcp & REST ready.",
+    "description": "This tool calls the Actor \"studio001/tiktok-shop-products-sellers-api\" and retrieves its output results.\nActor description: Scrape TikTok Shop US products from categories, keywords, seller stores, or product URLs: price, units sold, rating, SKU stock, star split, delivery days, and seller quality. Chain IDs from other datasets and track price, stock, sales, and rank changes; unchanged rows can cost $0. $2.40/1K Gold.",
     "inputSchema": {
-      "title": "TikTok Shop Products, Reviews & Sellers API Input",
-      "description": "Extract TikTok Shop US products, sold counts, SKU prices, ratings, reviews, and seller metrics via category URLs, keyword queries, seller storefronts, or direct PDP URLs/IDs.",
+      "title": "TikTok Shop Products, Sellers & Product Details Input",
+      "description": "Scrape TikTok Shop US products from categories, search keywords, seller stores, or product URLs. Chain IDs from another dataset and compare against a previous run to get price, stock, sales, and rank changes.",
       "type": "object",
       "properties": {
         "categoryUrls": {
-          "title": "Category URLs, Slugs, or IDs",
-          "description": "TikTok Shop US category URLs (e.g. 'https://shop.tiktok.com/us/c/beauty-personal-care/601450'), slugs ('womenswear-underwear'), or numeric category IDs ('601450').\nExample values: [\"https://shop.tiktok.com/us/c/beauty-personal-care/601450\"]",
+          "title": "Category URLs, slugs, or IDs",
           "type": "array",
-          "default": [
-            "https://shop.tiktok.com/us/c/beauty-personal-care/601450"
-          ],
-          "prefill": [
-            "https://shop.tiktok.com/us/c/beauty-personal-care/601450"
-          ],
+          "description": "TikTok Shop US category URLs (e.g. 'https://shop.tiktok.com/us/c/beauty-personal-care/601450'), slugs ('womenswear-underwear'), or numeric category IDs ('601450'). Used when no product, store, or keyword input is given.\nExample values: [\"https://shop.tiktok.com/us/c/beauty-personal-care/601450\"]",
           "items": {
             "type": "string"
           },
+          "default": [
+            "https://shop.tiktok.com/us/c/beauty-personal-care/601450"
+          ],
           "examples": [
             "https://shop.tiktok.com/us/c/beauty-personal-care/601450"
           ]
         },
         "mode": {
-          "title": "Extraction Mode",
-          "description": "Use 'auto' to auto-route from supplied inputs, or pick an explicit mode: 'category', 'keyword', 'product', 'store', or 'categories_catalog'.\nExample values: \"category\"",
+          "title": "Mode",
           "type": "string",
+          "description": "Auto picks from your inputs (products, then stores, then keywords, then categories). Pick a mode only to force one input type.\nExample values: \"auto\"",
           "enum": [
             "auto",
             "category",
@@ -1412,85 +1409,150 @@ export default [
             "store",
             "categories_catalog"
           ],
-          "default": "category",
-          "prefill": "category",
+          "enumTitles": [
+            "Auto (use whatever I entered)",
+            "Category listings",
+            "Keyword search",
+            "Product details (SKUs, stock, reviews)",
+            "Seller store",
+            "List all US categories"
+          ],
+          "default": "auto",
           "examples": [
-            "category"
+            "auto"
           ]
         },
         "queries": {
-          "title": "Search Keywords (mode='keyword' or 'auto')",
-          "description": "Product search phrases routed to TikTok Shop US /us/k/<slug> (e.g. 'korean skincare', 'vitamin c serum', 'led face mask').",
+          "title": "Search keywords",
           "type": "array",
-          "default": [],
+          "description": "Product search phrases (e.g. 'korean skincare', 'vitamin c serum', 'led face mask').",
           "items": {
             "type": "string"
-          }
+          },
+          "default": []
         },
         "productUrls": {
-          "title": "Product URLs or Numeric Product IDs",
-          "description": "Direct TikTok Shop PDP URLs or 19-digit product IDs for deep SKU, stock, seller & verified review extraction.",
+          "title": "Product URLs or product IDs",
           "type": "array",
-          "default": [],
+          "description": "TikTok Shop product page URLs or 19-digit product IDs. Returns SKU variants, stock, star split, delivery days, and seller quality scores.",
           "items": {
             "type": "string"
-          }
+          },
+          "default": []
         },
         "storeUrls": {
-          "title": "Seller Storefront URLs or Seller IDs",
-          "description": "TikTok Shop seller storefront URLs or numeric seller IDs (e.g. 'https://shop.tiktok.com/us/store/medicube-us/7495514739648989419' or '7495514739648989419').",
+          "title": "Seller store URLs or seller IDs",
           "type": "array",
-          "default": [],
+          "description": "TikTok Shop seller store URLs or numeric seller IDs (e.g. 'https://shop.tiktok.com/us/store/medicube-us/7495514739648989419').",
           "items": {
             "type": "string"
-          }
-        },
-        "includeProductDetails": {
-          "title": "Enrich Results with Full PDP Details (SKUs, Reviews, Store Metrics)",
-          "description": "When enabled on category, keyword, or store runs, fetches each product's full PDP page for SKU variants, stock counts, seller totals, and verified review samples (billed at product-detail-scraped rate).",
-          "type": "boolean",
-          "default": false
+          },
+          "default": []
         },
         "maxProductsPerTarget": {
-          "title": "Max Products Per Target",
-          "description": "Maximum number of products returned per category, keyword, or store URL (1 to 100).\nExample values: 5",
+          "title": "Max products per category, keyword, or store",
           "type": "integer",
+          "description": "Maximum products returned per category, keyword, or store page (1 to 100).\nExample values: 10",
+          "minimum": 1,
+          "maximum": 100,
           "default": 10,
-          "prefill": 5,
           "examples": [
-            5
+            10
           ]
         },
+        "includeProductDetails": {
+          "title": "Open each product page (SKUs, stock, reviews)",
+          "type": "boolean",
+          "description": "For category, keyword, or store runs, fetches each product's page for SKU variants, stock, star split, delivery days, and seller quality. Billed at the product-detail rate.",
+          "default": false
+        },
         "minSoldCount": {
-          "title": "Minimum Sold Count Filter",
-          "description": "Filter out products with fewer lifetime units sold than this threshold (0 disables filter).",
+          "title": "Minimum units sold",
           "type": "integer",
+          "description": "Skip products with fewer lifetime units sold (0 = off). Skipped products are not billed.",
+          "minimum": 0,
           "default": 0
         },
         "minRating": {
-          "title": "Minimum Star Rating Filter",
-          "description": "Filter out products below this star rating (e.g. 4.3). Use 0 to include all ratings.",
+          "title": "Minimum star rating",
           "type": "number",
+          "description": "Skip products below this star rating, e.g. 4.3 (0 = off). Skipped products are not billed.",
+          "minimum": 0,
+          "maximum": 5,
           "default": 0
         },
+        "inputDatasetId": {
+          "title": "Input dataset ID (chain from another run)",
+          "type": "string",
+          "description": "Apify dataset whose rows contain product_id, product URLs, seller_id, store URLs, category_id, or query fields (up to 1,000 rows), e.g. the output of TikTok Shop Top Products. Product IDs are opened as product pages.",
+          "resourceType": "dataset",
+          "nullable": true
+        },
+        "datasetItems": {
+          "title": "Inline rows (n8n, Make, API)",
+          "type": "array",
+          "description": "Optional JSON array of rows or plain strings with product IDs, store URLs, categories, or keywords.",
+          "items": {
+            "title": "Inline rows (n8n, Make, API)",
+            "description": "Optional JSON array of rows or plain strings with product IDs, store URLs, categories, or keywords.",
+            "type": "object"
+          }
+        },
+        "datasetField": {
+          "title": "Field to read from chained rows (optional)",
+          "type": "string",
+          "description": "Dot path of the field holding the ID or URL in each chained row, e.g. 'product_id' or 'meta.pdp'. Leave empty to detect automatically."
+        },
+        "previousDatasetId": {
+          "title": "Previous run dataset ID (track changes)",
+          "type": "string",
+          "description": "Dataset from an earlier run of this Actor (up to 25,000 rows). Each product gets change_type (new, changed, unchanged), price, sold, rating, review, stock, and position deltas, and alert_reasons.",
+          "resourceType": "dataset",
+          "nullable": true
+        },
+        "alertOn": {
+          "title": "What counts as a change",
+          "type": "string",
+          "description": "Which differences from the previous run mark a product as changed.\nExample values: \"any\"",
+          "enum": [
+            "any",
+            "price_stock",
+            "sales",
+            "new_only"
+          ],
+          "enumTitles": [
+            "Any change (price, stock, sales, rating, reviews, rank)",
+            "Price or stock changes and new products",
+            "Sales or rank changes and new products",
+            "New products only"
+          ],
+          "default": "any",
+          "examples": [
+            "any"
+          ]
+        },
+        "onlyChanged": {
+          "title": "Only return and bill changed products",
+          "type": "boolean",
+          "description": "With a previous run dataset, unchanged products are skipped and cost $0. If nothing changed you get one $0 NO_CHANGES row.",
+          "default": false
+        },
         "maxConcurrency": {
-          "title": "Max Concurrent Requests",
-          "description": "Maximum parallel HTTP/2 SSR fetches (1 to 4).\nExample values: 2",
+          "title": "Max parallel requests",
           "type": "integer",
+          "description": "Parallel page fetches (1 to 4).\nExample values: 2",
+          "minimum": 1,
+          "maximum": 4,
           "default": 2,
           "examples": [
             2
           ]
         },
         "proxyConfiguration": {
-          "title": "Proxy Configuration",
-          "description": "Defaults to US Apify Datacenter proxies (`useApifyProxy: true`, `apifyProxyCountry: 'US'`) to prevent non-US edge 404 geo-blocks, with bounded 1-shot US Residential fallback.\nExample values: {\"useApifyProxy\":true,\"apifyProxyCountry\":\"US\"}",
+          "title": "Proxy configuration",
           "type": "object",
+          "description": "Defaults to US Apify datacenter proxy (included in the price). TikTok Shop US pages return 404 outside the US.\nExample values: {\"useApifyProxy\":true,\"apifyProxyCountry\":\"US\"}",
           "default": {
-            "useApifyProxy": true,
-            "apifyProxyCountry": "US"
-          },
-          "prefill": {
             "useApifyProxy": true,
             "apifyProxyCountry": "US"
           },
@@ -1537,9 +1599,10 @@ export default [
           ]
         },
         "maxTotalChargeUsd": {
-          "title": "Max Total Charge (USD)",
-          "description": "Optional hard Pay-Per-Event USD limit; halts extraction gracefully before overspending.",
-          "type": "number"
+          "title": "Max total charge (USD)",
+          "type": "number",
+          "description": "The run stops before exceeding this amount.",
+          "minimum": 0
         },
         "waitSecs": {
           "type": "integer",
@@ -1906,6 +1969,276 @@ export default [
                             "string",
                             "null"
                           ]
+                        },
+                        "listing_position": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "is_overseas_shipping": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "brand_name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "is_fbt": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "is_free_shipping": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "is_flash_sale": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "marketing_badges": {
+                          "type": [
+                            "array",
+                            "null"
+                          ]
+                        },
+                        "savings_usd": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "price_min_usd": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "price_max_usd": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "estimated_gmv_usd": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "rating_distribution": {
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        },
+                        "positive_review_pct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "negative_review_pct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "stock_status": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "in_stock_sku_count": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "delivery_name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "delivery_min_days": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "delivery_max_days": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "shipping_fee_usd": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "shop_badge": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "shop_is_official": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "shop_positive_feedback_pct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "shop_reply_24h_pct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "shop_ship_48h_pct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "shop_issue_resolution": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "shop_chat_satisfaction": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "shop_total_products": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "change_type": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "is_new_product": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "previous_sale_price": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "price_delta_usd": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "price_delta_pct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "previous_sold_count": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "sold_delta": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "previous_rating": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "rating_delta": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "previous_review_count": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "review_delta": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "previous_total_stock": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "stock_delta": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "previous_position": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "position_delta": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "alert_reasons": {
+                          "type": [
+                            "array",
+                            "null"
+                          ]
+                        },
+                        "is_price_outlier": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
                         }
                       }
                     }
@@ -2106,92 +2439,173 @@ export default [
   {
     "name": "studio001--tiktok-shop-best-sellers-scraper",
     "title": "studio001/tiktok-shop-best-sellers-scraper",
-    "description": "This tool calls the Actor \"studio001/tiktok-shop-best-sellers-scraper\" and retrieves its output results.\nActor description: TikTok Shop Top Products & Best Sellers Scraper across 28 US categories ranked by sold_count, estimated GMV & velocity tier — 256MB zero-browser SSR HTTP/2 ($1.80/1K Gold, $0 proxy markup, $0 on blocks), Standby /mcp & REST ready.",
+    "description": "This tool calls the Actor \"studio001/tiktok-shop-best-sellers-scraper\" and retrieves its output results.\nActor description: Track TikTok Shop US Top Products & Best Sellers across 28 categories with estimated GMV, FBT/shipping badges, brand_name, datasetId chaining & previousDatasetId rank/sales velocity diffing ($1.80/1K Gold, Platform costs included, $0 on unchanged/blocks).",
     "inputSchema": {
       "title": "TikTok Shop Best Sellers & Top Products Scraper Input",
-      "description": "Rank and filter TikTok Shop US best-selling products across any subset of the 28 L1 categories or keyword queries with computed estimated GMV, discount %, sales velocity tier, and deterministic rank positions.",
+      "description": "Rank, filter, and track TikTok Shop US best-selling products across 28 L1 categories or keywords with estimated GMV, FBT/shipping badges, datasetId chaining, and previousDatasetId rank/sales velocity diffing ($0 on unchanged/filtered rows).",
       "type": "object",
       "properties": {
         "categories": {
           "title": "US Categories (IDs, Slugs, URLs, or 'all')",
-          "description": "**REQUIRED** TikTok Shop US category IDs (e.g. '601450'), L1 slugs ('womenswear-underwear', 'home-supplies', 'beauty-personal-care'), full /us/c/... URLs, ['all'] (all 28 L1 categories), or curated presets: 'ai-ugc-safe' / 'fashion-home' (Womenswear, Fashion Accessories, Shoes, Luggage & Bags, Home Supplies, Kitchenware), 'fashion' (5 apparel/accessories verticals), and 'home' (Home Supplies, Kitchenware, Textiles, Furniture).\nExample values: [\"601450\"]",
           "type": "array",
-          "prefill": [
-            "601450"
-          ],
+          "description": "TikTok Shop US category IDs (e.g. '601450'), L1 slugs ('womenswear-underwear', 'home-supplies', 'beauty-personal-care'), full /us/c/... URLs, ['all'] (all 28 L1 categories), or curated presets: 'ai-ugc-safe' / 'fashion-home' (Womenswear, Fashion Accessories, Shoes, Luggage & Bags, Home Supplies, Kitchenware), 'fashion' (5 apparel/accessories verticals), and 'home' (Home Supplies, Kitchenware, Textiles, Furniture).\nExample values: [\"601450\"]",
           "items": {
             "type": "string"
           },
+          "default": [
+            "601450"
+          ],
           "examples": [
             "601450"
           ]
         },
         "queries": {
           "title": "Optional Search Keywords (/us/k/<query>)",
-          "description": "Optional TikTok Shop US search keywords to rank alongside or instead of categories (e.g. 'korean skincare', 'lip stain').",
           "type": "array",
-          "default": [],
+          "description": "Optional TikTok Shop US search keywords to rank alongside or instead of categories (e.g. 'korean skincare', 'lip stain').",
           "items": {
             "type": "string"
-          }
+          },
+          "default": []
         },
         "maxProductsPerCategory": {
           "title": "Max Products Per Category / Query",
-          "description": "Maximum ranked best sellers retained per category or keyword target (1 to 100).\nExample values: 25",
           "type": "integer",
+          "description": "Maximum ranked best sellers retained per category or keyword target (1 to 100).\nExample values: 25",
+          "minimum": 1,
+          "maximum": 100,
           "default": 25,
-          "prefill": 25,
           "examples": [
             25
           ]
         },
         "sortBy": {
           "title": "Sort Results By",
-          "description": "Deterministic ranking criterion applied before emitting rank_position (1..N).\nExample values: \"top_selling\"",
           "type": "string",
+          "description": "Deterministic ranking criterion applied before emitting rank_position (1..N).\nExample values: \"top_selling\"",
           "enum": [
             "top_selling",
             "estimated_gmv",
+            "fastest_growing",
             "highest_discount",
             "top_rated"
           ],
+          "enumTitles": [
+            "Top Selling (sold_count descending)",
+            "Highest Estimated GMV (price_usd * sold_count descending)",
+            "Fastest Growing (sold_delta & GMV delta descending with previousDatasetId)",
+            "Highest Discount Percentage (discount_pct descending)",
+            "Top Rated (rating descending)"
+          ],
           "default": "top_selling",
-          "prefill": "top_selling",
           "examples": [
             "top_selling"
           ]
         },
         "minSoldCount": {
           "title": "Minimum Sold Count",
-          "description": "Exclude products with fewer lifetime units sold than this threshold (0 disables filter).",
           "type": "integer",
+          "description": "Exclude products with fewer lifetime units sold than this threshold (0 disables filter).",
+          "minimum": 0,
           "default": 0
         },
         "maxPriceUsd": {
           "title": "Maximum Sale Price (USD)",
-          "description": "Exclude products priced above this USD threshold (0 disables filter).",
           "type": "number",
+          "description": "Exclude products priced above this USD threshold (0 disables filter).",
+          "minimum": 0,
           "default": 0
         },
         "minRating": {
           "title": "Minimum Star Rating",
-          "description": "Exclude products below this star rating (0 to 5; 0 disables filter).",
           "type": "number",
+          "description": "Exclude products below this star rating (0 to 5; 0 disables filter).",
+          "minimum": 0,
+          "maximum": 5,
           "default": 0
+        },
+        "minDiscountPct": {
+          "title": "Minimum Discount % (0 = Off)",
+          "type": "number",
+          "description": "Exclude products with discount_pct below this threshold before billing (0 disables filter).",
+          "minimum": 0,
+          "maximum": 99,
+          "default": 0
+        },
+        "fbtOnly": {
+          "title": "Fulfilled by TikTok (FBT) Only",
+          "type": "boolean",
+          "description": "Emit and bill only products flagged Fulfilled by TikTok (is_fbt=true).",
+          "default": false
+        },
+        "freeShippingOnly": {
+          "title": "Free Shipping Only",
+          "type": "boolean",
+          "description": "Emit and bill only products displaying TikTok Shop Free Shipping.",
+          "default": false
+        },
+        "aiUgcSafeOnly": {
+          "title": "AI UGC / Visual-Safe Categories Only",
+          "type": "boolean",
+          "description": "Emit and bill only apparel, accessories, home, and kitchen products tagged ai_ugc_category_tier='visual_safe' (skips beauty/health compliance-caution SKUs).",
+          "default": false
         },
         "deduplicateAcrossCategories": {
           "title": "Deduplicate Overlapping Products Across Targets",
-          "description": "When scanning multiple categories and/or queries, deduplicate repeating product_id entries before assigning final rank_position.\nExample values: true",
           "type": "boolean",
+          "description": "When scanning multiple categories and/or queries, deduplicate repeating product_id entries before assigning final rank_position.\nExample values: true",
           "default": true,
           "examples": [
             true
           ]
         },
+        "inputDatasetId": {
+          "title": "Input Dataset ID (Optional Upstream Targets)",
+          "type": "string",
+          "description": "Optional Apify dataset ID containing category_id, categoryUrl, query, or keyword rows (up to 500 rows). Grants READ access automatically.",
+          "resourceType": "dataset",
+          "nullable": true
+        },
+        "datasetItems": {
+          "title": "Inline Dataset Rows (n8n / Make / API)",
+          "type": "array",
+          "description": "Optional inline JSON array of category/query objects or strings supplied directly from n8n/Make.",
+          "items": {
+            "title": "Inline Dataset Rows (n8n / Make / API)",
+            "description": "Optional inline JSON array of category/query objects or strings supplied directly from n8n/Make.",
+            "type": "object"
+          }
+        },
+        "datasetField": {
+          "title": "Custom Dataset Field Path (Optional)",
+          "type": "string",
+          "description": "Optional dot-path field inside inputDatasetId / datasetItems rows."
+        },
+        "previousDatasetId": {
+          "title": "Previous Snapshot Dataset ID (Velocity & Rank Diff)",
+          "type": "string",
+          "description": "Optional prior run dataset ID (up to 25,000 products). Grants READ access automatically and populates rank_delta, sold_delta, estimated_gmv_delta_usd, price_delta_pct, is_new_entrant, change_type, and alert_reasons.",
+          "resourceType": "dataset",
+          "nullable": true
+        },
+        "onlyMovers": {
+          "title": "Only Emit & Bill Movers (New / Rank / Sales / Price Change)",
+          "type": "boolean",
+          "description": "When previousDatasetId is supplied, skip unchanged SKUs before billing ($0 on unchanged rows) and emit only new entrants or products whose rank, sold_count, or price moved.",
+          "default": false
+        },
+        "onlyNewEntrants": {
+          "title": "Only Emit & Bill Brand-New Entrants",
+          "type": "boolean",
+          "description": "When previousDatasetId is supplied, emit and bill only products absent from the baseline dataset ($0 on returning products).",
+          "default": false
+        },
         "maxConcurrency": {
           "title": "Max Concurrent Requests",
-          "description": "Maximum parallel HTTP/2 SSR fetches (1 to 4).\nExample values: 2",
           "type": "integer",
+          "description": "Maximum parallel HTTP/2 SSR fetches (1 to 4).\nExample values: 2",
+          "minimum": 1,
+          "maximum": 4,
           "default": 2,
           "examples": [
             2
@@ -2199,13 +2613,9 @@ export default [
         },
         "proxyConfiguration": {
           "title": "Proxy Configuration",
-          "description": "Defaults to US Apify Datacenter proxies (`useApifyProxy: true`, `apifyProxyCountry: 'US'`) to prevent non-US edge 404 geo-blocks, with bounded 1-shot US Residential fallback.\nExample values: {\"useApifyProxy\":true,\"apifyProxyCountry\":\"US\"}",
           "type": "object",
+          "description": "Defaults to US Apify Datacenter proxies (`useApifyProxy: true`, `apifyProxyCountry: 'US'`) to prevent non-US edge 404 geo-blocks, with bounded 1-shot US Residential fallback.\nExample values: {\"useApifyProxy\":true,\"apifyProxyCountry\":\"US\"}",
           "default": {
-            "useApifyProxy": true,
-            "apifyProxyCountry": "US"
-          },
-          "prefill": {
             "useApifyProxy": true,
             "apifyProxyCountry": "US"
           },
@@ -2253,8 +2663,9 @@ export default [
         },
         "maxTotalChargeUsd": {
           "title": "Max Total Charge (USD)",
+          "type": "number",
           "description": "Optional hard Pay-Per-Event USD limit; halts extraction gracefully before overspending.",
-          "type": "number"
+          "minimum": 0
         },
         "waitSecs": {
           "type": "integer",
@@ -2264,9 +2675,7 @@ export default [
           "description": "Max seconds (0–45, default 30) to cap the wait for the Actor run to reach terminal state. For long-running Actors the response returns at the cap with the current run status; follow `nextStep` to poll via get-actor-run. Set to 0 to fire-and-forget."
         }
       },
-      "required": [
-        "categories"
-      ],
+      "required": [],
       "$id": "https://apify.com/mcp/studio001--tiktok-shop-best-sellers-scraper/schema.json"
     },
     "outputSchema": {
@@ -2408,6 +2817,12 @@ export default [
                             "null"
                           ]
                         },
+                        "brand_name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "canonical_url": {
                           "type": [
                             "string",
@@ -2468,6 +2883,12 @@ export default [
                             "null"
                           ]
                         },
+                        "savings_usd": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
                         "discount_pct": {
                           "type": [
                             "number",
@@ -2501,6 +2922,36 @@ export default [
                         "ai_ugc_category_tier": {
                           "type": [
                             "string",
+                            "null"
+                          ]
+                        },
+                        "is_fbt": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "is_free_shipping": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "is_flash_sale": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "is_overseas_shipping": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "marketing_badges": {
+                          "type": [
+                            "array",
                             "null"
                           ]
                         },
@@ -2552,6 +3003,12 @@ export default [
                             "null"
                           ]
                         },
+                        "has_bind_video": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
                         "bind_video_id": {
                           "type": [
                             "string",
@@ -2579,6 +3036,78 @@ export default [
                         "bind_video_upload_time": {
                           "type": [
                             "string",
+                            "null"
+                          ]
+                        },
+                        "change_type": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "is_new_entrant": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "previous_rank_position": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "rank_delta": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "previous_sold_count": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "sold_delta": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "previous_estimated_gmv_usd": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "estimated_gmv_delta_usd": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "previous_price_usd": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "price_delta_usd": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "price_delta_pct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "alert_reasons": {
+                          "type": [
+                            "array",
                             "null"
                           ]
                         },
@@ -2799,46 +3328,47 @@ export default [
   {
     "name": "studio001--tiktok-shop-seller-store-scraper",
     "title": "studio001/tiktok-shop-seller-store-scraper",
-    "description": "This tool calls the Actor \"studio001/tiktok-shop-seller-store-scraper\" and retrieves its output results.\nActor description: TikTok Shop US Seller Storefront Scraper for merchant due diligence: lifetime shop sales, followers, rating, catalog pricing/GMV rollups & optional PDP SKU stock — 256MB zero-browser SSR HTTP/2 ($1.80/1K Gold, $0 proxy markup), Standby /mcp & REST.",
+    "description": "This tool calls the Actor \"studio001/tiktok-shop-seller-store-scraper\" and retrieves its output results.\nActor description: Scrape TikTok Shop US seller stores: shop sales, followers, rating, official badge, feedback and reply rates, plus the top 50 best-selling products per store with price, units sold, and store rank. Chain seller IDs and track new products and price moves; unchanged rows can cost $0. $1.80/1K Gold.",
     "inputSchema": {
-      "title": "TikTok Shop Seller Storefront & Catalog Scraper Input",
-      "description": "Extract TikTok Shop US seller storefront metrics (shop_sold_count, followers, rating, video count), catalog pricing/discount breakdown, and optional deep PDP SKU/stock enrichment.",
+      "title": "TikTok Shop Seller Store Scraper Input",
+      "description": "Scrape TikTok Shop US seller stores: shop sales, followers, rating, official badge, feedback and reply rates, and the top 50 best-selling products per store. Chain seller IDs from another dataset and compare with a previous run.",
       "type": "object",
       "properties": {
         "storeUrls": {
-          "title": "Seller Storefront URLs or Seller IDs",
-          "description": "**REQUIRED** TikTok Shop US storefront URLs or numeric seller IDs (e.g. 'https://shop.tiktok.com/us/store/medicube-us/7495514739648989419' or '7495514739648989419').\nExample values: [\"https://shop.tiktok.com/us/store/medicube-us/7495514739648989419\"]",
+          "title": "Store URLs or seller IDs",
           "type": "array",
-          "prefill": [
-            "https://shop.tiktok.com/us/store/medicube-us/7495514739648989419"
-          ],
+          "description": "TikTok Shop US store URLs or numeric seller IDs (e.g. 'https://shop.tiktok.com/us/store/medicube-us/7495514739648989419' or '7495514739648989419').\nExample values: [\"https://shop.tiktok.com/us/store/medicube-us/7495514739648989419\"]",
           "items": {
             "type": "string"
           },
+          "default": [
+            "https://shop.tiktok.com/us/store/medicube-us/7495514739648989419"
+          ],
           "examples": [
             "https://shop.tiktok.com/us/store/medicube-us/7495514739648989419"
           ]
         },
         "maxProductsPerStore": {
-          "title": "Max Products Per Store",
-          "description": "Maximum number of catalog products extracted per seller storefront (1 to 100).\nExample values: 20",
+          "title": "Max products per store",
           "type": "integer",
+          "description": "Products returned per store, from the store's best-seller list (1 to 50; TikTok's store page shows the top 50). store_catalog_stats.catalog_coverage_pct shows how much of the full catalog that covers.\nExample values: 20",
+          "minimum": 1,
+          "maximum": 50,
           "default": 20,
-          "prefill": 20,
           "examples": [
             20
           ]
         },
         "includeSkuDetails": {
-          "title": "Include Deep PDP SKU & Stock Details",
-          "description": "When enabled, fetches each store product's full PDP page for SKU variants, stock counts, specifications, and verified review samples (billed at store-pdp-enriched rate).",
+          "title": "Open each product page (SKUs, stock, reviews)",
           "type": "boolean",
+          "description": "Fetches each store product's page for SKU variants, stock, stock status, star split, delivery days, and review samples. Billed at the store-pdp-enriched rate.",
           "default": false
         },
         "sortBy": {
-          "title": "Sort Store Catalog By",
-          "description": "Order products within each store catalog.\nExample values: \"top_selling\"",
+          "title": "Sort products by",
           "type": "string",
+          "description": "Order of products within each store. store_position always keeps TikTok's own best-seller order.\nExample values: \"top_selling\"",
           "enum": [
             "default",
             "top_selling",
@@ -2846,41 +3376,105 @@ export default [
             "price_desc",
             "top_rated"
           ],
+          "enumTitles": [
+            "Store order (TikTok best sellers)",
+            "Most units sold",
+            "Lowest price first",
+            "Highest price first",
+            "Highest rated"
+          ],
           "default": "top_selling",
           "examples": [
             "top_selling"
           ]
         },
         "minSoldCount": {
-          "title": "Minimum Product Sold Count",
-          "description": "Filter out store catalog products below this lifetime sold count (0 disables filter).",
+          "title": "Minimum units sold",
           "type": "integer",
+          "description": "Skip products with fewer lifetime units sold (0 = off). Skipped products are not billed.",
+          "minimum": 0,
           "default": 0
         },
         "minRating": {
-          "title": "Minimum Product Star Rating",
-          "description": "Filter out store products below this star rating (0 to 5; 0 disables filter).",
+          "title": "Minimum star rating",
           "type": "number",
+          "description": "Skip products below this star rating (0 = off). Skipped products are not billed.",
+          "minimum": 0,
+          "maximum": 5,
           "default": 0
         },
+        "inputDatasetId": {
+          "title": "Input dataset ID (chain seller IDs)",
+          "type": "string",
+          "description": "Apify dataset whose rows contain seller_id, shop_url, or store URL fields (up to 1,000 rows), e.g. output of TikTok Shop Top Products or TikTok Shop Products Scraper. Duplicate sellers are scraped once; up to 200 stores run per call.",
+          "resourceType": "dataset",
+          "nullable": true
+        },
+        "datasetItems": {
+          "title": "Inline rows (n8n, Make, API)",
+          "type": "array",
+          "description": "Optional JSON array of rows or plain strings with seller IDs or store URLs.",
+          "items": {
+            "title": "Inline rows (n8n, Make, API)",
+            "description": "Optional JSON array of rows or plain strings with seller IDs or store URLs.",
+            "type": "object"
+          }
+        },
+        "datasetField": {
+          "title": "Field to read from chained rows (optional)",
+          "type": "string",
+          "description": "Dot path of the field holding the seller ID or store URL, e.g. 'seller_id'. Leave empty to detect automatically."
+        },
+        "previousDatasetId": {
+          "title": "Previous run dataset ID (track changes)",
+          "type": "string",
+          "description": "Dataset from an earlier run of this Actor (up to 25,000 rows). Each product gets change_type (new, changed, unchanged), price, sold, rating, review, stock, and store_position deltas, and alert_reasons.",
+          "resourceType": "dataset",
+          "nullable": true
+        },
+        "alertOn": {
+          "title": "What counts as a change",
+          "type": "string",
+          "description": "Which differences from the previous run mark a product as changed.\nExample values: \"any\"",
+          "enum": [
+            "any",
+            "price_stock",
+            "sales",
+            "new_only"
+          ],
+          "enumTitles": [
+            "Any change (price, stock, sales, rating, reviews, store rank)",
+            "Price or stock changes and new products",
+            "Sales or store rank changes and new products",
+            "New products only"
+          ],
+          "default": "any",
+          "examples": [
+            "any"
+          ]
+        },
+        "onlyChanged": {
+          "title": "Only return and bill changed products",
+          "type": "boolean",
+          "description": "With a previous run dataset, unchanged products are skipped and cost $0. If nothing changed you get one $0 NO_CHANGES row.",
+          "default": false
+        },
         "maxConcurrency": {
-          "title": "Max Concurrent Requests",
-          "description": "Maximum parallel HTTP/2 SSR fetches (1 to 4).\nExample values: 2",
+          "title": "Max parallel requests",
           "type": "integer",
+          "description": "Parallel page fetches (1 to 4).\nExample values: 2",
+          "minimum": 1,
+          "maximum": 4,
           "default": 2,
           "examples": [
             2
           ]
         },
         "proxyConfiguration": {
-          "title": "Proxy Configuration",
-          "description": "Defaults to US Apify Datacenter proxies (`useApifyProxy: true`, `apifyProxyCountry: 'US'`) to prevent non-US edge 404 geo-blocks, with bounded 1-shot US Residential fallback.\nExample values: {\"useApifyProxy\":true,\"apifyProxyCountry\":\"US\"}",
+          "title": "Proxy configuration",
           "type": "object",
+          "description": "Defaults to US Apify datacenter proxy (included in the price). TikTok Shop US pages return 404 outside the US.\nExample values: {\"useApifyProxy\":true,\"apifyProxyCountry\":\"US\"}",
           "default": {
-            "useApifyProxy": true,
-            "apifyProxyCountry": "US"
-          },
-          "prefill": {
             "useApifyProxy": true,
             "apifyProxyCountry": "US"
           },
@@ -2927,9 +3521,10 @@ export default [
           ]
         },
         "maxTotalChargeUsd": {
-          "title": "Max Total Charge (USD)",
-          "description": "Optional hard Pay-Per-Event USD limit; halts extraction gracefully before overspending.",
-          "type": "number"
+          "title": "Max total charge (USD)",
+          "type": "number",
+          "description": "The run stops before exceeding this amount.",
+          "minimum": 0
         },
         "waitSecs": {
           "type": "integer",
@@ -2939,9 +3534,7 @@ export default [
           "description": "Max seconds (0–45, default 30) to cap the wait for the Actor run to reach terminal state. For long-running Actors the response returns at the cap with the current run status; follow `nextStep` to poll via get-actor-run. Set to 0 to fire-and-forget."
         }
       },
-      "required": [
-        "storeUrls"
-      ],
+      "required": [],
       "$id": "https://apify.com/mcp/studio001--tiktok-shop-seller-store-scraper/schema.json"
     },
     "outputSchema": {
@@ -3302,6 +3895,270 @@ export default [
                         "idempotency_key": {
                           "type": [
                             "string",
+                            "null"
+                          ]
+                        },
+                        "store_position": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "listing_sku_count": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "brand_name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "is_fbt": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "is_free_shipping": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "is_flash_sale": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "marketing_badges": {
+                          "type": [
+                            "array",
+                            "null"
+                          ]
+                        },
+                        "savings_usd": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "price_min_usd": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "price_max_usd": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "rating_distribution": {
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        },
+                        "positive_review_pct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "negative_review_pct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "stock_status": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "in_stock_sku_count": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "delivery_name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "delivery_min_days": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "delivery_max_days": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "shipping_fee_usd": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "shop_badge": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "shop_is_official": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "shop_positive_feedback_pct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "shop_reply_24h_pct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "shop_ship_48h_pct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "shop_issue_resolution": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "shop_chat_satisfaction": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "shop_total_products": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "change_type": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "is_new_product": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "previous_sale_price": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "price_delta_usd": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "price_delta_pct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "previous_sold_count": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "sold_delta": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "previous_rating": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "rating_delta": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "previous_review_count": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "review_delta": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "previous_total_stock": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "stock_delta": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "previous_position": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "position_delta": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "alert_reasons": {
+                          "type": [
+                            "array",
+                            "null"
+                          ]
+                        },
+                        "is_price_outlier": {
+                          "type": [
+                            "boolean",
                             "null"
                           ]
                         }
