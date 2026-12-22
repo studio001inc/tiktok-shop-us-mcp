@@ -1452,7 +1452,7 @@ export default [
         "maxProductsPerTarget": {
           "title": "Max products per category, keyword, or store",
           "type": "integer",
-          "description": "Maximum products returned per category, keyword, or store page (1 to 100).\nExample values: 10",
+          "description": "Upper limit per category, keyword, or store (1 to 100). Each target reads one listing page and returns only what that page lists, which can be fewer than this limit; a store page lists its top 50.\nExample values: 10",
           "minimum": 1,
           "maximum": 100,
           "default": 10,
@@ -1566,7 +1566,7 @@ export default [
             "apifyProxyGroups": {
               "title": "Apify Proxy Groups",
               "type": "array",
-              "description": "Select specific Apify Proxy groups to use (e.g., RESIDENTIAL, DATACENTER).\n**DATACENTER:**\nThe fastest and cheapest option. It uses datacenters to change your IP address. Note that there is a chance of being blocked because of the activity of other users.\n\n**RESIDENTIAL:**\nIP addresses located in homes and offices around the world. These IPs are the least likely to be blocked.",
+              "description": "Select specific Apify Proxy groups to use (e.g., RESIDENTIAL, DATACENTER).\n**DATACENTER:**\nThe fastest and cheapest option. It uses datacenters to change your IP address.\n\n**RESIDENTIAL:**\nIP addresses located in homes and offices around the world.",
               "items": {
                 "type": "string",
                 "title": "Proxy group name",
@@ -2411,7 +2411,7 @@ export default [
         },
         "usageNotice": {
           "type": "string",
-          "description": "Present when the account is close to its monthly usage limit: what the user can do before runs get blocked. Pass it on to the user."
+          "description": "Present when the account is close to its monthly usage limit: what the user can do before current runs are aborted and new ones fail. Pass it on to the user."
         }
       },
       "required": [
@@ -2448,7 +2448,7 @@ export default [
         "categories": {
           "title": "US Categories (IDs, Slugs, URLs, or 'all')",
           "type": "array",
-          "description": "TikTok Shop US category IDs (e.g. '601450'), L1 slugs ('womenswear-underwear', 'home-supplies', 'beauty-personal-care'), full /us/c/... URLs, ['all'] (all 28 L1 categories), or curated presets: 'ai-ugc-safe' / 'fashion-home' (Womenswear, Fashion Accessories, Shoes, Luggage & Bags, Home Supplies, Kitchenware), 'fashion' (5 apparel/accessories verticals), and 'home' (Home Supplies, Kitchenware, Textiles, Furniture).\nExample values: [\"601450\"]",
+          "description": "A category page is a sample of about 15 to 19 products that TikTok picks per visitor and changes within minutes, ranked here by sold_count; for previousDatasetId chains use queries. Accepts category IDs (e.g. '601450'), L1 slugs ('womenswear-underwear', 'beauty-personal-care'), full /us/c/...\n\n[Description truncated]\nExample values: [\"601450\"]",
           "items": {
             "type": "string"
           },
@@ -2584,7 +2584,7 @@ export default [
         "previousDatasetId": {
           "title": "Previous Snapshot Dataset ID (Velocity & Rank Diff)",
           "type": "string",
-          "description": "Optional prior run dataset ID (up to 25,000 products). Grants READ access automatically and populates rank_delta, sold_delta, estimated_gmv_delta_usd, price_delta_pct, is_new_entrant, change_type, and alert_reasons.",
+          "description": "Optional prior run dataset ID (up to 25,000 products). Grants READ access automatically and populates rank_delta, sold_delta, estimated_gmv_delta_usd, price_delta_pct, is_new_entrant, change_type, and alert_reasons. For a daily chain pass the last run's dataset unchanged: an onlyMovers or onlyNewEntrants run keeps every product it compared in a $0 first row (BASELINE_KEPT). Chain keyword queries: a category returns a different sample every run, so most of it comes back as new and is billed.",
           "resourceType": "dataset",
           "nullable": true
         },
@@ -2629,7 +2629,7 @@ export default [
             "apifyProxyGroups": {
               "title": "Apify Proxy Groups",
               "type": "array",
-              "description": "Select specific Apify Proxy groups to use (e.g., RESIDENTIAL, DATACENTER).\n**DATACENTER:**\nThe fastest and cheapest option. It uses datacenters to change your IP address. Note that there is a chance of being blocked because of the activity of other users.\n\n**RESIDENTIAL:**\nIP addresses located in homes and offices around the world. These IPs are the least likely to be blocked.",
+              "description": "Select specific Apify Proxy groups to use (e.g., RESIDENTIAL, DATACENTER).\n**DATACENTER:**\nThe fastest and cheapest option. It uses datacenters to change your IP address.\n\n**RESIDENTIAL:**\nIP addresses located in homes and offices around the world.",
               "items": {
                 "type": "string",
                 "title": "Proxy group name",
@@ -3111,6 +3111,12 @@ export default [
                             "null"
                           ]
                         },
+                        "chainState": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "region": {
                           "type": [
                             "string",
@@ -3300,7 +3306,7 @@ export default [
         },
         "usageNotice": {
           "type": "string",
-          "description": "Present when the account is close to its monthly usage limit: what the user can do before runs get blocked. Pass it on to the user."
+          "description": "Present when the account is close to its monthly usage limit: what the user can do before current runs are aborted and new ones fail. Pass it on to the user."
         }
       },
       "required": [
@@ -3488,7 +3494,7 @@ export default [
             "apifyProxyGroups": {
               "title": "Apify Proxy Groups",
               "type": "array",
-              "description": "Select specific Apify Proxy groups to use (e.g., RESIDENTIAL, DATACENTER).\n**DATACENTER:**\nThe fastest and cheapest option. It uses datacenters to change your IP address. Note that there is a chance of being blocked because of the activity of other users.\n\n**RESIDENTIAL:**\nIP addresses located in homes and offices around the world. These IPs are the least likely to be blocked.",
+              "description": "Select specific Apify Proxy groups to use (e.g., RESIDENTIAL, DATACENTER).\n**DATACENTER:**\nThe fastest and cheapest option. It uses datacenters to change your IP address.\n\n**RESIDENTIAL:**\nIP addresses located in homes and offices around the world.",
               "items": {
                 "type": "string",
                 "title": "Proxy group name",
@@ -4333,7 +4339,7 @@ export default [
         },
         "usageNotice": {
           "type": "string",
-          "description": "Present when the account is close to its monthly usage limit: what the user can do before runs get blocked. Pass it on to the user."
+          "description": "Present when the account is close to its monthly usage limit: what the user can do before current runs are aborted and new ones fail. Pass it on to the user."
         }
       },
       "required": [
