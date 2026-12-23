@@ -1413,7 +1413,7 @@ export default [
             "Auto (use whatever I entered)",
             "Category listings",
             "Keyword search",
-            "Product details (SKUs, stock, reviews)",
+            "Product details (not available now)",
             "Seller store",
             "List all US categories"
           ],
@@ -1521,8 +1521,8 @@ export default [
             "new_only"
           ],
           "enumTitles": [
-            "Any change (price, stock, sales, rating, reviews, rank)",
-            "Price or stock changes and new products",
+            "Any change (price, sales, rating, reviews, rank)",
+            "Price changes and new products",
             "Sales or rank changes and new products",
             "New products only"
           ],
@@ -3455,8 +3455,8 @@ export default [
             "new_only"
           ],
           "enumTitles": [
-            "Any change (price, stock, sales, rating, reviews, store rank)",
-            "Price or stock changes and new products",
+            "Any change (price, sales, rating, reviews, store rank)",
+            "Price changes and new products",
             "Sales or store rank changes and new products",
             "New products only"
           ],
